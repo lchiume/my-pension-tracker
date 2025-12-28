@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pension Tracker</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --container-bg: white;
+            --text-color: #333;
+            --subtle-text-color: #555;
+            --primary-color: #1a237e;
+            --primary-hover-color: #3949ab;
+            --accent-color: #2e7d32;
+            --accent-bg-color: #e8f5e9;
+            --border-color: #ccc;
+            --progress-bar-bg: #e0e0e0;
+            --progress-bar-fill: #4caf50;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-theme {
+            --bg-color: #121212;
+            --container-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --subtle-text-color: #aaa;
+            --primary-color: #7986cb;
+            --primary-hover-color: #9fa8da;
+            --accent-color: #81c784;
+            --accent-bg-color: #2e3b2e;
+            --border-color: #444;
+            --progress-bar-bg: #424242;
+            --progress-bar-fill: #66bb6a;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            text-align: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .container {
+            position: relative;
+            background: var(--container-bg);
+            padding: 2rem 3rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px var(--shadow-color);
+            width: 90%;
+            max-width: 500px;
+            transition: background-color 0.3s;
+        }
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        p {
+            color: var(--subtle-text-color);
+            margin-bottom: 1.5rem;
+        }
+        #pensionCounter {
+            font-size: 2.5rem; /* Adjusted for space */
+            font-weight: 700;
+            color: var(--accent-color);
+            margin: 1rem 0 0.5rem 0;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--accent-bg-color);
+            padding: 1rem;
+            border-radius: 8px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        #pensionCounterUSD {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: var(--subtle-text-color);
+            margin-bottom: 1.5rem;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        input {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--container-bg);
+            color: var(--text-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            text-align: right;
+        }
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: var(--primary-hover-color);
+        }
+        .secondary-button {
+            background-color: #6c757d;
+        }
+        .secondary-button:hover {
+            background-color: #5a6268;
+        }
+        .hidden { display: none; }
+
+        #progressContainer { margin-top: 1rem; }
+        #progressLabel { font-size: 0.9rem; color: var(--subtle-text-color); margin-bottom: 0.5rem; }
+        .progress-bar-container { width: 100%; background-color: var(--progress-bar-bg); border-radius: 6px; overflow: hidden; }
+        .progress-bar-fill { height: 20px; width: 0%; background-color: var(--progress-bar-fill); border-radius: 6px; }
+
+        .theme-switch-wrapper { position: absolute; top: 15px; right: 15px; display: flex; align-items: center; }
+        .theme-switch { display: inline-block; height: 24px; position: relative; width: 48px; }
+        .theme-switch input { display: none; }
+        .slider { background-color: #ccc; bottom: 0; cursor: pointer; left: 0; position: absolute; right: 0; top: 0; transition: .4s; border-radius: 34px; }
+        .slider:before { background-color: #fff; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; position: absolute; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        #depositSection {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* --- New Stats Section --- */
+        #statsSection {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--subtle-text-color);
+        }
+        .stat-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .confetti { position: fixed; width: 10px; height: 10px; background-color: #f00; opacity: 0.7; z-index: 1000; animation: fall 5s linear forwards; }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="settingsPage" class="container">
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch" for="theme-checkbox">
+                <input type="checkbox" id="theme-checkbox" onchange="toggleTheme()" />
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <h1>Pension Setup ⚙️</h1>
+        <p>Enter your details to start tracking.</p>
+        <label for="startAmount">Pension Amount (as of midnight, MWK):</label>
+        <input type="text" id="startAmount" placeholder="e.g., 5,000,000.00" onfocus="unformatValue(this)" onblur="formatValue(this)">
+        
+        <label for="dailyIncrement">Daily Increment Amount (MWK):</label>
+        <input type="text" id="dailyIncrement" placeholder="e.g., 1,250.50" onfocus="unformatValue(this)" onblur="formatValue(this)">
+        
+        <label for="exchangeRate">MWK to USD Exchange Rate:</label>
+        <input type="number" id="exchangeRate" placeholder="e.g., 1750.25" step="0.01">
+
+        <div class="form-actions" style="margin-top: 1rem;">
+            <button onclick="saveAndStart()">Save & Start Tracking</button>
+            <button id="cancelSettingsButton" class="secondary-button hidden" onclick="showTracker()">Cancel</button>
+        </div>
+    </div>
+
+    <div id="trackerPage" class="container hidden">
+        <h1>My Pension Tracker 💰</h1>
+        <p>Your pension, growing in real-time.</p>
+        <div id="pensionCounter">MWK 0.00</div>
+        <p id="pensionCounterUSD">~ $0.00</p>
+        <div id="progressContainer">
+            <p id="progressLabel">Today's Progress (0.00%)</p>
+            <div class="progress-bar-container"><div id="progressBar" class="progress-bar-fill"></div></div>
+        </div>
+        
+        <!-- New Stats Section -->
+        <div id="statsSection">
+            <div class="stat-item">
+                <span class="stat-label">Accrued this Week</span>
+                <span id="statWeek" class="stat-value">MWK 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Accrued this Month</span>
+                <span id="statMonth" class="stat-value">MWK 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Projected Yearly</span>
+                <span id="statYear" class="stat-value">MWK 0.00</span>
+            </div>
+        </div>
+        
+        <div class="form-actions" style="margin-top: 1.5rem;">
+            <button onclick="showDepositForm()">Add Deposit</button>
+            <button class="secondary-button" onclick="showSettings()">Change Settings</button>
+        </div>
+        
+        <div id="depositSection" class="hidden">
+            <label for="depositAmount">Deposit Amount (MWK):</label>
+            <input type="text" id="depositAmount" placeholder="e.g., 100,000.00" onfocus="unformatValue(this)" onblur="formatValue(this)">
+            <div class="form-actions">
+                <button onclick="saveDeposit()">Save Deposit</button>
+                <button class="secondary-button" onclick="hideDepositForm()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const settingsPage = document.getElementById('settingsPage');
+        const trackerPage = document.getElementById('trackerPage');
+        const startAmountInput = document.getElementById('startAmount');
+        const dailyIncrementInput = document.getElementById('dailyIncrement');
+        const exchangeRateInput = document.getElementById('exchangeRate');
+        const pensionCounter = document.getElementById('pensionCounter');
+        const pensionCounterUSD = document.getElementById('pensionCounterUSD');
+        const progressBar = document.getElementById('progressBar');
+        const progressLabel = document.getElementById('progressLabel');
+        const themeCheckbox = document.getElementById('theme-checkbox');
+        const cancelSettingsButton = document.getElementById('cancelSettingsButton');
+        const depositSection = document.getElementById('depositSection');
+        const depositAmountInput = document.getElementById('depositAmount');
+        const statWeek = document.getElementById('statWeek');
+        const statMonth = document.getElementById('statMonth');
+        const statYear = document.getElementById('statYear');
+
+        let intervalId = null;
+        const MS_IN_DAY = 24 * 60 * 60 * 1000;
+        const MILESTONE_AMOUNT = 5000000;
+
+        function formatValue(input) {
+            let value = parseFloat(input.value.replace(/,/g, ''));
+            if (!isNaN(value)) { input.value = value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } 
+            else { input.value = ''; }
+        }
+        function unformatValue(input) { input.value = input.value.replace(/,/g, ''); }
+        function formatToMWK(amount) { return amount.toLocaleString('en-US', { style: 'currency', currency: 'MWK', minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function formatToUSD(amount) { return `~ ${amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+
+        function saveAndStart() {
+            const midnightStartAmount = parseFloat(startAmountInput.value.replace(/,/g, ''));
+            const dailyIncrement = parseFloat(dailyIncrementInput.value.replace(/,/g, ''));
+            const exchangeRate = parseFloat(exchangeRateInput.value);
+
+            if (isNaN(midnightStartAmount) || isNaN(dailyIncrement) || isNaN(exchangeRate) || exchangeRate <= 0) {
+                alert("Please enter valid, positive numbers for all fields.");
+                return;
+            }
+            const now = new Date();
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            
+            localStorage.setItem('pension_midnightStartAmount', midnightStartAmount);
+            localStorage.setItem('pension_dailyIncrement', dailyIncrement);
+            localStorage.setItem('pension_exchangeRate', exchangeRate);
+            localStorage.setItem('pension_startDayTimestamp', startOfDay.getTime());
+            localStorage.setItem('pension_lastMilestone', Math.floor(midnightStartAmount / MILESTONE_AMOUNT) * MILESTONE_AMOUNT);
+
+            showTracker();
+        }
+
+        function showSettings() {
+            if (intervalId) clearInterval(intervalId);
+            
+            if (localStorage.getItem('pension_midnightStartAmount')) {
+                cancelSettingsButton.classList.remove('hidden');
+            } else {
+                cancelSettingsButton.classList.add('hidden');
+            }
+
+            const midnightStartAmount = parseFloat(localStorage.getItem('pension_midnightStartAmount'));
+            const dailyIncrement = parseFloat(localStorage.getItem('pension_dailyIncrement'));
+            const exchangeRate = parseFloat(localStorage.getItem('pension_exchangeRate'));
+            
+            if(!isNaN(midnightStartAmount)) startAmountInput.value = midnightStartAmount.toFixed(2);
+            if(!isNaN(dailyIncrement)) dailyIncrementInput.value = dailyIncrement.toFixed(2);
+            if(!isNaN(exchangeRate)) exchangeRateInput.value = exchangeRate.toFixed(2);
+            
+            formatValue(startAmountInput);
+            formatValue(dailyIncrementInput);
+
+            trackerPage.classList.add('hidden');
+            settingsPage.classList.remove('hidden');
+        }
+
+        function showTracker() {
+            settingsPage.classList.add('hidden');
+            trackerPage.classList.remove('hidden');
+            hideDepositForm();
+            updateDisplay();
+            startCounter();
+        }
+
+        function calculateCurrentTotal() {
+            const midnightStartAmount = parseFloat(localStorage.getItem('pension_midnightStartAmount'));
+            const dailyIncrement = parseFloat(localStorage.getItem('pension_dailyIncrement'));
+            const startDayTimestamp = parseInt(localStorage.getItem('pension_startDayTimestamp'));
+            if (isNaN(midnightStartAmount) || isNaN(dailyIncrement) || isNaN(startDayTimestamp)) return null;
+            const incrementPerMs = dailyIncrement / MS_IN_DAY;
+            const msSinceStartDay = new Date().getTime() - startDayTimestamp;
+            return midnightStartAmount + (msSinceStartDay * incrementPerMs);
+        }
+
+        function updateDisplay() {
+            const currentTotal = calculateCurrentTotal();
+            if (currentTotal === null) return;
+            
+            const dailyIncrement = parseFloat(localStorage.getItem('pension_dailyIncrement'));
+            const exchangeRate = parseFloat(localStorage.getItem('pension_exchangeRate'));
+            
+            pensionCounter.textContent = formatToMWK(currentTotal);
+            
+            if (!isNaN(exchangeRate) && exchangeRate > 0) {
+                pensionCounterUSD.textContent = formatToUSD(currentTotal / exchangeRate);
+            }
+            
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const msSinceTodayMidnight = now.getTime() - startOfToday.getTime();
+            
+            // --- Progress Bar & Label Update ---
+            const progressPercentage = (msSinceTodayMidnight / MS_IN_DAY) * 100;
+            const accruedToday = dailyIncrement * (msSinceTodayMidnight / MS_IN_DAY);
+            const formattedAccruedToday = formatToMWK(accruedToday).replace('MWK', '').trim();
+            progressBar.style.width = progressPercentage + '%';
+            progressLabel.textContent = `Today's Progress: ${progressPercentage.toFixed(2)}% (+${formattedAccruedToday})`;
+
+            // --- At a Glance Stats Update ---
+            const dayOfWeek = now.getDay(); // Sunday = 0, Monday = 1
+            const daysSinceMonday = (dayOfWeek === 0) ? 6 : dayOfWeek - 1;
+            const accruedThisWeek = (daysSinceMonday * dailyIncrement) + accruedToday;
+            statWeek.textContent = formatToMWK(accruedThisWeek);
+
+            const daysSinceMonthStart = now.getDate() - 1;
+            const accruedThisMonth = (daysSinceMonthStart * dailyIncrement) + accruedToday;
+            statMonth.textContent = formatToMWK(accruedThisMonth);
+
+            const projectedYearly = dailyIncrement * 365.25;
+            statYear.textContent = formatToMWK(projectedYearly);
+            
+            checkMilestone(currentTotal);
+        }
+
+        function startCounter() {
+            if (intervalId) clearInterval(intervalId);
+            intervalId = setInterval(updateDisplay, 50);
+        }
+        
+        function showDepositForm() { depositSection.classList.remove('hidden'); }
+        function hideDepositForm() { depositSection.classList.add('hidden'); depositAmountInput.value = ''; }
+        function saveDeposit() {
+            const depositAmount = parseFloat(depositAmountInput.value.replace(/,/g, ''));
+            if (isNaN(depositAmount) || depositAmount <= 0) {
+                alert("Please enter a valid, positive deposit amount.");
+                return;
+            }
+            const midnightStartAmount = parseFloat(localStorage.getItem('pension_midnightStartAmount'));
+            if(isNaN(midnightStartAmount)) return;
+
+            const newMidnightStartAmount = midnightStartAmount + depositAmount;
+            localStorage.setItem('pension_midnightStartAmount', newMidnightStartAmount);
+            
+            updateDisplay();
+            hideDepositForm();
+        }
+        
+        function checkMilestone(currentTotal) {
+            let lastMilestone = parseFloat(localStorage.getItem('pension_lastMilestone'));
+            if (isNaN(lastMilestone)) return;
+            const nextMilestone = lastMilestone + MILESTONE_AMOUNT;
+            if (currentTotal >= nextMilestone) {
+                const newMilestone = Math.floor(currentTotal / MILESTONE_AMOUNT) * MILESTONE_AMOUNT;
+                localStorage.setItem('pension_lastMilestone', newMilestone);
+                triggerCelebration();
+            }
+        }
+        function triggerCelebration() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-theme');
+            themeCheckbox.checked = isDark;
+            localStorage.setItem('pension_theme', isDark ? 'dark' : 'light');
+        }
+
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('pension_theme');
+            if (savedTheme === 'light') {
+                document.body.classList.remove('dark-theme');
+                themeCheckbox.checked = false;
+            } else {
+                document.body.classList.add('dark-theme');
+                themeCheckbox.checked = true;
+            }
+
+            if (localStorage.getItem('pension_midnightStartAmount')) {
+                showTracker();
+            } else {
+                showSettings();
+            }
+        };
+    </script>
+
+</body>
+</html>

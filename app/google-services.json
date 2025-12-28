@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1006816148291",
+    "project_id": "pension-tracker-288b5",
+    "storage_bucket": "pension-tracker-288b5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1006816148291:android:6facf50a36a6d12baf4df6",
+        "android_client_info": {
+          "package_name": "org.chiume.pensiontracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDSCGm2PTNDrmIasifchRlh3sD_xZSslIQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
